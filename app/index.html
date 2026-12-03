@@ -34,6 +34,8 @@
   try {
     if (!/[?&]demo=1(&|$)/.test(location.search)) return;
     var m = { mentA_onboarding_vist: '1', mentA_zoom_vist: '1', mentA_guia_vista: '1' };
+    var demoEs = /[?&]lang=es(&|$)/.test(location.search);      // ?demo=1&lang=es: la demostració s'obre en castellà (codis QR)
+    if (demoEs) m.mentA_ajustes = '{"idioma":"es"}';
     var shim = {
       getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
       setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; }, clear: function () { m = {}; },
@@ -45,7 +47,7 @@
     document.addEventListener('DOMContentLoaded', function () {
       var b = document.createElement('div'); b.id = 'bandaDemo'; b.setAttribute('role', 'status');
       b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;text-align:center;font:600 12px/1.2 system-ui,sans-serif;padding:3px 6px;background:#1d6b40;color:#fff;pointer-events:none';
-      b.textContent = 'Mode demostració — no es desa res';
+      b.textContent = demoEs ? 'Modo demostración: no se guarda nada' : 'Mode demostració — no es desa res'; b.setAttribute('data-no-i18n', '');
       document.body.appendChild(b);
     });
   } catch (e) { /* si el navegador no ho permet, l'app funciona amb normalitat */ }

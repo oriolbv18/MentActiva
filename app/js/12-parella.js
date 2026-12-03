@@ -25,7 +25,7 @@ function carregaParella() {
   const g = lsGet(CLAU_PARELLA, null), u = getUsuariActual();
   parella.j1 = { id: u.id === 'convidat' ? null : u.id, nom: u.nom };
   const id2 = g && g.j2 && g.j2.id && g.j2.id !== parella.j1.id && usuariPerId(g.j2.id) ? g.j2.id : null;
-  parella.j2 = id2 ? { id: id2, nom: usuariPerId(id2).nom } : { id: null, nom: (g && g.j2 && !g.j2.id && g.j2.nom && g.j2.nom !== u.nom) ? g.j2.nom : (u.nom === 'Convidat' ? 'Convidat 2' : 'Convidat') };
+  parella.j2 = id2 ? { id: id2, nom: usuariPerId(id2).nom } : { id: null, nom: (g && g.j2 && !g.j2.id && g.j2.nom && g.j2.nom !== u.nom) ? t(g.j2.nom) : t(u.nom === 'Convidat' ? 'Convidat 2' : 'Convidat') };
   if (g) { parella.mode = g.mode === 'junts' ? 'junts' : 'contra'; parella.nivells = Object.assign({ 1: 'auto', 2: 'auto' }, g.nivells || {}); parella.ultim = g.ultim || null; }
 }
 function guardaParella() { lsSet(CLAU_PARELLA, { j1: parella.j1, j2: parella.j2, mode: parella.mode, nivells: parella.nivells, ultim: parella.ultim }); }
@@ -54,8 +54,8 @@ function renderJugarAmbAlgu() {
 }
 const etiquetaParella = id => parella.mode === 'junts' ? 'Junts' : (JOCS_NATIUS_2P.includes(id) ? 'Per torns' : 'Duel de puntuació');
 function parellaMode(m) { parella.mode = m; soClic(); guardaParella(); renderJugarAmbAlgu(); }
-function parellaTriaUsuari(id) { parella.j2 = id ? { id, nom: usuariPerId(id).nom } : { id: null, nom: 'Convidat' }; soClic(); guardaParella(); renderJugarAmbAlgu(); }
-function parellaNom(v) { parella.j2.nom = v.trim().slice(0, 15) || 'Convidat'; guardaParella(); }
+function parellaTriaUsuari(id) { parella.j2 = id ? { id, nom: usuariPerId(id).nom } : { id: null, nom: t('Convidat') }; soClic(); guardaParella(); renderJugarAmbAlgu(); }
+function parellaNom(v) { parella.j2.nom = v.trim().slice(0, 15) || t('Convidat'); guardaParella(); }
 function parellaNivell(n, v) { parella.nivells[n] = v; guardaParella(); }
 function parellaSorpresa() { const ids = parella.mode === 'junts' ? JOCS_JUNTS : JOCS_NATIUS_2P.concat(JOCS_DUEL); parellaTriaJoc(aleatoriUI(ids.filter(id => infoJoc(id)))); }
 function parellaRepetir() { if (parella.ultim) { parella.mode = parella.ultim.mode; parellaTriaJoc(parella.ultim.joc); } }

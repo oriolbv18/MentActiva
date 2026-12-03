@@ -126,8 +126,8 @@ async function informeCuidadorPDF(variant, opcions = {}) {
     y += 1; if (mai.length) paragraf('Encara no ha jugat a: ' + mai.map(j => j.nom).join(', ') + '.', 8.5, INF.S);
   } else {
     sec('Què li agrada');
-    paragraf(jugats.length ? 'Els jocs que més juga: ' + jugats.slice(0, 3).map(j => `${j.nom} (${j.n} ${plural(j.n, 'partida', 'partides')})`).join(', ') + '.' : 'Encara no ha jugat cap partida.');
-    const millors = jugats.filter(j => j.n >= 2).sort((a, b) => b.mit - a.mit).slice(0, 3); if (millors.length) paragraf('On li va millor: ' + millors.map(j => j.nom).join(', ') + '.');
+    paragraf(jugats.length ? 'Els jocs que més juga: ' + jugats.slice(0, 3).map(j => `${t(j.nom)} (${j.n} ${plural(j.n, 'partida', 'partides')})`).join(', ') + '.' : 'Encara no ha jugat cap partida.');
+    const millors = jugats.filter(j => j.n >= 2).sort((a, b) => b.mit - a.mit).slice(0, 3); if (millors.length) paragraf('On li va millor: ' + millors.map(j => t(j.nom)).join(', ') + '.');
     if (mai.length && jugats.length) paragraf('Encara no ha provat: ' + mai.slice(0, 6).map(j => j.nom).join(', ') + (mai.length > 6 ? '…' : '.'), 9.5, INF.S);
   }
 

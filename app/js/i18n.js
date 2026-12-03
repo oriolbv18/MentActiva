@@ -26,7 +26,7 @@ const I18N = (() => {
     patrons.sort((a, b) => b.pes - a.pes); carregat = exact.size > 50;
   }
   // El diccionari castellà (≈150 KB) no es descarrega fins que algú tria el castellà: l'arrencada en català no el paga.
-  const FITXERS = ['js/i18n/es-1-html.js', 'js/i18n/es-2-dinamic.js', 'js/i18n/es-3-resta.js', 'js/i18n/es-4-tutorials.js', 'js/i18n/continguts.es.js', 'js/elefant/dialegs.es.js'];
+  const FITXERS = ['js/i18n/es-1-html.js', 'js/i18n/es-2-dinamic.js', 'js/i18n/es-3-resta.js', 'js/i18n/es-4-tutorials.js', 'js/i18n/es-5-cuidador.js', 'js/i18n/continguts.es.js', 'js/elefant/dialegs.es.js'];
   let carregant = null;
   function assegura(cb) {
     if (carregat) { if (cb) cb(true); return Promise.resolve(true); }
@@ -69,7 +69,7 @@ const I18N = (() => {
 
   // ---- DOM ----
   const SALTA = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'NOSCRIPT']);
-  const saltaEl = e => !e || SALTA.has(e.tagName) || (e.closest && e.closest('[data-no-i18n], svg'));
+  const saltaEl = e => !e || SALTA.has(e.tagName.toUpperCase()) || (e.closest && e.closest('[data-no-i18n], svg:not(.grafic)'));
   const recorda = n => { vistos.add(new WeakRef(n)); };
   function node(n) {
     if (n.nodeType === 3) {
@@ -89,7 +89,7 @@ const I18N = (() => {
     e.__caHtml = orig; e.__esHtml = r; e.innerHTML = r; e.__esHtml = e.innerHTML; recorda(e); return true;
   }
   function element(e) {
-    if (e.closest && e.closest('[data-no-i18n], svg')) return;          // (els textarea/input sí que tenen placeholder traduïble)
+    if (e.closest && e.closest('[data-no-i18n], svg:not(.grafic)')) return;          // (els textarea/input sí que tenen placeholder traduïble)
     ATTRS.forEach(a => {
       if (!e.hasAttribute || !e.hasAttribute(a)) return; const v = e.getAttribute(a);
       if (e.__esAttrs && e.__esAttrs[a] === v) return; const r = t(v);

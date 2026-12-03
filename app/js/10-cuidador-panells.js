@@ -109,7 +109,7 @@ function htmlUsJocs(d) {
   const cnt = j => d.historial.filter(h => h.joc === j.id && h.data >= desde).length, ord = vis.map(j => ({ j, n: cnt(j) })).sort((a, b) => b.n - a.n);
   if (!d.historial.length) return '';
   const mes = ord.filter(x => x.n).slice(0, 3), mai = ord.filter(x => !x.n);
-  return `<div class="panell"><h3>Què li agrada</h3><p><strong>Els que més juga (60 dies):</strong> ${mes.map(x => `${esc(x.j.nom)} (${x.n})`).join(', ') || 'encara cap'}.</p>${mai.length ? `<p><strong>No els ha jugat:</strong> ${mai.slice(0, 6).map(x => esc(x.j.nom)).join(', ')}${mai.length > 6 ? '…' : ''}.</p><p class="ajuda-camp">Si un joc no li agrada, el pots amagar aquí sota: així té menys coses per triar.</p>` : ''}</div>`;
+  return `<div class="panell"><h3>Què li agrada</h3><p><strong>Els que més juga (60 dies):</strong> ${mes.map(x => `${esc(t(x.j.nom))} (${x.n})`).join(', ') || 'encara cap'}.</p>${mai.length ? `<p><strong>No els ha jugat:</strong> ${mai.slice(0, 6).map(x => esc(t(x.j.nom))).join(', ')}${mai.length > 6 ? '…' : ''}.</p><p class="ajuda-camp">Si un joc no li agrada, el pots amagar aquí sota: així té menys coses per triar.</p>` : ''}</div>`;
 }
 
 // ---------- EVOLUCIÓ ----------

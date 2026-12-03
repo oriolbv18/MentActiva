@@ -16,12 +16,12 @@ function resumFamiliaDades() {
 }
 function textResumFamilia() {
   const r = resumFamiliaDades();
-  if (!r.a.partides) return `Hola! Aquesta setmana encara no he jugat a MentA, però ho tinc a punt. Una abraçada, ${r.nom}.`;
+  if (!r.a.partides) return I18N.t(`Hola! Aquesta setmana encara no he jugat a MentA, però ho tinc a punt. Una abraçada, ${r.nom}.`);
   let t = `${r.nom} a MentA aquesta setmana:\n`;
   t += `• ${fraseSetmana(r.a, r.b)}\n• ${r.a.partides} ${plural(r.a.partides, 'partida', 'partides')}${r.a.tempsConegut ? ' i ' + r.a.minuts + ' minuts jugats' : ''}\n`;
   if (r.ratxa > 1) t += `• Ratxa de ${r.ratxa} dies seguits\n`;
   if (r.fort) t += `• Es dona millor: ${NOMS_DOMINI[r.fort.k].toLowerCase()}\n`;
-  return t + '\nMentA: jocs per mantenir la ment activa.';
+  return (t + '\nMentA: jocs per mantenir la ment activa.').split('\n').map(l => l.startsWith('• ') && I18N.t(l) === l ? '• ' + I18N.t(l.slice(2)) : I18N.t(l)).join('\n');
 }
 function renderResumFamilia() {
   const r = resumFamiliaDades(); const cont = $('resumFamiliaCos'); if (!cont) return;
@@ -39,14 +39,14 @@ function dibuixaTargetaCompartir() {
   x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
   const f = (mida, pes) => { x.font = `${pes || 700} ${mida}px "MentA Titols", "MentA Text", system-ui, sans-serif`; };
   const lines = (txt, xx, yy, maxW, lh) => { const ps = txt.split(' '); let l = ''; ps.forEach(p => { const t = l ? l + ' ' + p : p; if (x.measureText(t).width > maxW && l) { x.fillText(l, xx, yy); yy += lh; l = p; } else l = t; }); x.fillText(l, xx, yy); return yy + lh; };
-  f(44, 600); x.fillStyle = '#cfe9da'; x.fillText('MentA · jocs per mantenir la ment activa', 80, 120);
+  f(44, 600); x.fillStyle = '#cfe9da'; x.fillText(I18N.t('MentA · jocs per mantenir la ment activa'), 80, 120);
   f(84, 700); x.fillStyle = '#fff'; x.fillText(r.nom, 80, 280);
-  f(54, 500); x.fillStyle = '#cfe9da'; x.fillText('la seva setmana', 80, 350);
-  f(62, 600); x.fillStyle = '#fff'; let y = lines(fraseSetmana(r.a, r.b), 80, 520, 920, 84);
+  f(54, 500); x.fillStyle = '#cfe9da'; x.fillText(I18N.t('la seva setmana'), 80, 350);
+  f(62, 600); x.fillStyle = '#fff'; let y = lines(I18N.t(fraseSetmana(r.a, r.b)), 80, 520, 920, 84);
   const caixes = [[r.a.partides, plural(r.a.partides, 'partida', 'partides')], [r.a.tempsConegut ? r.a.minuts : '—', 'minuts'], [r.ratxa, 'dies seguits']];
-  caixes.forEach(([v, t], i) => { const bx = 80 + i * 320; x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.roundRect ? x.roundRect(bx, 880, 290, 220, 28) : x.rect(bx, 880, 290, 220); x.fill(); x.fillStyle = '#fff'; f(96, 700); x.textAlign = 'center'; x.fillText(String(v), bx + 145, 1000); f(36, 500); x.fillStyle = '#cfe9da'; x.fillText(t, bx + 145, 1062); x.textAlign = 'left'; });
-  f(40, 500); x.fillStyle = '#cfe9da'; x.fillText(r.fort ? 'Es dona millor: ' + NOMS_DOMINI[r.fort.k].toLowerCase() : '', 80, 1190);
-  f(34, 500); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText('Entreteniment i benestar cognitiu · mentactiva', 80, 1290);
+  caixes.forEach(([v, t], i) => { const bx = 80 + i * 320; x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.roundRect ? x.roundRect(bx, 880, 290, 220, 28) : x.rect(bx, 880, 290, 220); x.fill(); x.fillStyle = '#fff'; f(96, 700); x.textAlign = 'center'; x.fillText(String(v), bx + 145, 1000); f(36, 500); x.fillStyle = '#cfe9da'; x.fillText(I18N.t(t), bx + 145, 1062); x.textAlign = 'left'; });
+  f(40, 500); x.fillStyle = '#cfe9da'; x.fillText(r.fort ? I18N.t('Es dona millor: ' + NOMS_DOMINI[r.fort.k].toLowerCase()) : '', 80, 1190);
+  f(34, 500); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText(I18N.t('Entreteniment i benestar cognitiu · mentactiva'), 80, 1290);
   return c;
 }
 async function compartirProgres() {

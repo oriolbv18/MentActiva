@@ -1,7 +1,7 @@
 """Grava el vídeo del hero: un recorregut REAL de l'app (no una animació inventada) en bucle, sense àudio i sense dades personals.
 Inici (Bon dia) → Els meus jocs → «Troba les parelles» → es troben les 4 parelles → resultat positiu → torna a l'inici.
 Fa servir Playwright (record_video) i ffmpeg (imageio-ffmpeg). Surt: img/web/hero.webm (VP9), img/web/hero.mp4 (H.264) i img/web/hero-poster.webp
-Ús: python tools/grava-video.py          (cal: pip install playwright imageio-ffmpeg)"""
+Ús: python tools/grava-video.py [--es]   (--es: castellà, a img/web/es/; cal: pip install playwright imageio-ffmpeg)"""
 import pathlib, re, shutil, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
 from PIL import Image
@@ -10,7 +10,8 @@ except Exception: pass
 
 ARREL = pathlib.Path(__file__).resolve().parent.parent
 APP = (ARREL / 'app' / 'index.html').as_uri()
-OUT = ARREL / 'img' / 'web'
+ES = '--es' in sys.argv
+OUT = ARREL / 'img' / 'web' / ('es' if ES else ''); OUT.mkdir(parents=True, exist_ok=True)
 W, H = 540, 1170           # mateixa proporció que el marc de mòbil de la web (430 / 932); el vídeo es grava a 1× (Playwright no grava a 2×)
 AMPLE_FINAL = 540          # píxels del vídeo exportat (el mòbil del hero fa uns 270 px CSS: 2×)
 
@@ -38,8 +39,9 @@ def main():
         ctx = b.new_context(bypass_csp=True, viewport={'width': W, 'height': H}, device_scale_factor=1, color_scheme='light', record_video_dir=str(tmp), record_video_size={'width': W, 'height': H})
         pg = ctx.new_page(); t_inici = time.time()
         pg.clock.set_fixed_time('2026-10-13T08:30:00')                # l'app diu «Bon dia» de debò: és la seva salutació segons l'hora
-        pg.goto(APP); pg.evaluate("localStorage.setItem('mentA_onboarding_vist','1');localStorage.setItem('mentA_zoom_vist','1');localStorage.setItem('mentA_tutorials', JSON.stringify(Object.fromEntries(CATALEG_JOCS.map(j => [j.id, true]))))")
+        pg.goto(APP); ES and pg.evaluate("localStorage.setItem('mentA_ajustes', '{\"idioma\":\"es\"}')"); pg.evaluate("localStorage.setItem('mentA_onboarding_vist','1');localStorage.setItem('mentA_zoom_vist','1');localStorage.setItem('mentA_tutorials', JSON.stringify(Object.fromEntries(CATALEG_JOCS.map(j => [j.id, true]))))")
         pg.reload(); pg.wait_for_timeout(700)
+        if ES: pg.wait_for_function("I18N.llengua === 'es'", timeout=8000); pg.wait_for_timeout(500)
         pg.evaluate("ajustes.rol = 'jo'; guardarAjustes(); mostrarPantalla('inici')"); pg.wait_for_timeout(500)
         pg.evaluate(INJECTA); pg.evaluate("document.getElementById('banerSistema') && (document.getElementById('banerSistema').innerHTML = '')"); pg.wait_for_timeout(600)
         t_ini_bo = time.time() - t_inici                              # a partir d'aquí comença el vídeo útil

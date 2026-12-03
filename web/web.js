@@ -9,9 +9,10 @@
   const ct = typeof contactesValids === 'function' ? contactesValids() : [];
   const CONF = typeof CONTACTE !== 'undefined' ? CONTACTE : {};
   const IO = 'IntersectionObserver' in window;
+  const ES = html.lang === 'es', tr = (ca, es) => (ES ? es : ca), arrel = html.dataset.arrel || '';      // es/index.html és la portada en castellà (tools/genera-es.py)
 
   // ---------- Dades comunes ----------
-  const hh = new Date().getHours(); qa('[data-salutacio]').forEach(e => { e.textContent = hh >= 6 && hh < 13 ? 'Bon dia' : hh >= 13 && hh < 20 ? 'Bona tarda' : 'Bona nit'; });       // com l'app (1-nucli.js: saludaSegonsHora)
+  const hh = new Date().getHours(); qa('[data-salutacio]').forEach(e => { e.textContent = hh >= 6 && hh < 13 ? tr('Bon dia', 'Buenos días') : hh >= 13 && hh < 20 ? tr('Bona tarda', 'Buenas tardes') : tr('Bona nit', 'Buenas noches'); });       // com l'app (1-nucli.js: saludaSegonsHora)
   qa('[data-versio]').forEach(e => { if (typeof VERSIO_CURTA !== 'undefined') e.textContent = VERSIO_CURTA; });
   qa('[data-any]').forEach(e => { e.textContent = new Date().getFullYear(); });
   qa('[data-titular]').forEach(e => { e.textContent = CONF.titular || 'El projecte MentA (titular pendent d\'indicar a config.js)'; });
@@ -21,7 +22,7 @@
   qa('[data-nomes-si-correu]').forEach(e => { e.hidden = !correu; });
   qa('[data-correu]').forEach(e => { if (correu) { e.href = correu.href; e.textContent = correu.href.replace('mailto:', ''); } });
   const equip = $('equipNoms'); if (equip && Array.isArray(CONF.equip) && CONF.equip.length) { equip.innerHTML = CONF.equip.map(n => `<li>${esc(n)}</li>`).join(''); equip.hidden = false; }
-  const can = q1('link[rel=canonical]'); if (can && /^https:\/\//.test(CONF.web || '')) can.href = CONF.web; else if (can && !can.getAttribute('href')) can.remove();
+  const can = q1('link[rel=canonical]'); if (can && !ES && /^https:\/\//.test(CONF.web || '')) can.href = CONF.web; else if (can && !can.getAttribute('href')) can.remove();
 
   // ---------- Tema clar/fosc (només una preferència de la web). Revelació circular amb View Transitions quan el navegador ho permet ----------
   const colors = { clar: { alba: '#fbefd9', tarda: '#faf7f2', vespre: '#0e2e1d' }, fosc: { alba: '#241b11', tarda: '#15120e', vespre: '#0b2417' } };
@@ -209,12 +210,12 @@
       // Filtres per àrea, amb entrada escalonada; en filtrar la fila torna a l'inici
       const filtres = $('filtresJocs'), noms = []; cartes.forEach(li => { const dd = li.dataset.domini; if (dd && !noms.some(n => n[0] === dd)) noms.push([dd, li.querySelector('.xip').textContent]); });
       if (filtres) {
-        filtres.hidden = false; filtres.innerHTML = [['tots', 'Tots'], ...noms, ['dos', '2 jugadors']].map(([v, tx], i) => `<button type="button" data-filtre="${esc(v)}" aria-pressed="${i === 0}">${esc(tx)}</button>`).join('') + '<span class="nomes-lectors" id="filtreEstat" role="status" aria-live="polite"></span>';
+        filtres.hidden = false; filtres.innerHTML = [['tots', tr('Tots', 'Todos')], ...noms, ['dos', tr('2 jugadors', '2 jugadores')]].map(([v, tx], i) => `<button type="button" data-filtre="${esc(v)}" aria-pressed="${i === 0}">${esc(tx)}</button>`).join('') + '<span class="nomes-lectors" id="filtreEstat" role="status" aria-live="polite"></span>';
         filtres.addEventListener('click', e => {
           const b = e.target.closest('button[data-filtre]'); if (!b) return; const v = b.dataset.filtre; parem();
           qa('button[data-filtre]', filtres).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
           let n = 0; cartes.forEach(li => { const ok = v === 'tots' || (v === 'dos' ? li.dataset.dos === '1' : li.dataset.domini === v); li.hidden = !ok; if (ok) n++; });
-          mesura(); $('filtreEstat').textContent = `${n} ${n === 1 ? 'joc' : 'jocs'}`; fila.scrollTo({ left: 0, behavior: comportament() });
+          mesura(); $('filtreEstat').textContent = `${n} ${n === 1 ? tr('joc', 'juego') : tr('jocs', 'juegos')}`; fila.scrollTo({ left: 0, behavior: comportament() });
           if (!reduit()) visibles().slice(0, 10).forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateY(14px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: i * 40, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
         });
       }
@@ -266,7 +267,7 @@
     const portada = pant.innerHTML;
     pant.addEventListener('click', e => {
       if (!e.target.closest('#demoPlay')) return;
-      const f = document.createElement('iframe'); f.src = 'app/index.html?demo=1'; f.title = 'Demostració interactiva de MentA'; f.allow = '';
+      const f = document.createElement('iframe'); f.src = arrel + 'app/index.html?demo=1' + tr('', '&lang=es'); f.title = tr('Demostració interactiva de MentA', 'Demostración interactiva de MentA'); f.allow = '';
       pant.innerHTML = ''; pant.appendChild(f); surt.hidden = false; f.focus();
     });
     surt.addEventListener('click', () => { pant.innerHTML = portada; surt.hidden = true; const p = $('demoPlay'); if (p) p.focus(); });
@@ -286,12 +287,12 @@
   if (f) f.addEventListener('submit', async e => {
     e.preventDefault(); if (f.querySelector('[name=web2]').value) return;           // trampa per a robots (honeypot)
     const nom = $('fNom'), mail = $('fCorreu'), cons = $('fConsent'), msg = $('formMissatge');
-    const ok = [error('eNom', nom, nom.value.trim() ? '' : 'Escriu el teu nom.'), error('eCorreu', mail, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim()) ? '' : 'Escriu un correu vàlid, per exemple nom@exemple.cat.'), error('eConsent', cons, cons.checked ? '' : 'Cal que hi estiguis d\'acord per poder respondre\'t.')];
-    if (ok.includes(false)) { msg.textContent = 'Revisa els camps marcats.'; (ok[0] === false ? nom : ok[1] === false ? mail : cons).focus(); return; }
-    const dades = Object.fromEntries(new FormData(f).entries()); delete dades.web2; const text = `Nom: ${dades.nom}\nCorreu: ${dades.correu}\nMotiu: ${selMotiu.selectedOptions[0].textContent}\n\n${dades.missatge || ''}`;
+    const ok = [error('eNom', nom, nom.value.trim() ? '' : tr('Escriu el teu nom.', 'Escribe tu nombre.')), error('eCorreu', mail, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim()) ? '' : tr('Escriu un correu vàlid, per exemple nom@exemple.cat.', 'Escribe un correo válido, por ejemplo nombre@ejemplo.es.')), error('eConsent', cons, cons.checked ? '' : tr('Cal que hi estiguis d\'acord per poder respondre\'t.', 'Tienes que aceptarlo para que podamos responderte.'))];
+    if (ok.includes(false)) { msg.textContent = tr('Revisa els camps marcats.', 'Revisa los campos marcados.'); (ok[0] === false ? nom : ok[1] === false ? mail : cons).focus(); return; }
+    const dades = Object.fromEntries(new FormData(f).entries()); delete dades.web2; const text = `${tr('Nom', 'Nombre')}: ${dades.nom}\n${tr('Correu', 'Correo')}: ${dades.correu}\n${tr('Motiu', 'Motivo')}: ${selMotiu.selectedOptions[0].textContent}\n\n${dades.missatge || ''}`;
     if (CONF.formulari) {
-      msg.textContent = 'S\'està enviant…';
-      try { const r = await fetch(CONF.formulari, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(dades) }); msg.textContent = r.ok ? 'Gràcies! Hem rebut el missatge i et respondrem.' : 'No s\'ha pogut enviar. Prova-ho una mica més tard.'; if (r.ok) f.reset(); } catch (err) { msg.textContent = 'No s\'ha pogut enviar. Comprova la connexió i torna-ho a provar.'; }
-    } else if (correu) { location.href = correu.href + '?subject=' + encodeURIComponent('MentA · ' + selMotiu.selectedOptions[0].textContent) + '&body=' + encodeURIComponent(text); msg.textContent = 'S\'obrirà el teu programa de correu amb el missatge preparat.'; }
+      msg.textContent = tr('S\'està enviant…', 'Enviando…');
+      try { const r = await fetch(CONF.formulari, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(dades) }); msg.textContent = r.ok ? tr('Gràcies! Hem rebut el missatge i et respondrem.', '¡Gracias! Hemos recibido el mensaje y te responderemos.') : tr('No s\'ha pogut enviar. Prova-ho una mica més tard.', 'No se ha podido enviar. Prueba un poco más tarde.'); if (r.ok) f.reset(); } catch (err) { msg.textContent = tr('No s\'ha pogut enviar. Comprova la connexió i torna-ho a provar.', 'No se ha podido enviar. Comprueba la conexión y vuelve a probar.'); }
+    } else if (correu) { location.href = correu.href + '?subject=' + encodeURIComponent('MentA · ' + selMotiu.selectedOptions[0].textContent) + '&body=' + encodeURIComponent(text); msg.textContent = tr('S\'obrirà el teu programa de correu amb el missatge preparat.', 'Se abrirá tu programa de correo con el mensaje preparado.'); }
   });
 })();

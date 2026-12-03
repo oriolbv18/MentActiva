@@ -120,6 +120,8 @@ def main():
     for f in fets: print('  ✎', f)
     if not fets: print('  (cap canvi: ja estava així)')
     if a.simula: return 0
+    if (ARREL / 'es' / 'index.html').exists() and (ARREL / 'tools' / 'genera-es.py').exists():      # la portada en castellà es refà a partir d'index.html (i n'agafa el domini)
+        import subprocess; subprocess.run([sys.executable, str(ARREL / 'tools' / 'genera-es.py')], check=True)
     # ---- verificació: cap marcador ni URL antiga ----
     problemes = []
     for p in HTML + TEXT:

@@ -54,6 +54,10 @@
 })();
 </script>
 <script>
+/* ?lang=es (enllaços de la portada en castellà): la primera vegada l'app s'obre en castellà. Si la persona ja té ajustos, mana el que va triar. */
+(function () { try { if (!window.__MODE_DEMO && /[?&]lang=es(&|$)/.test(location.search) && !localStorage.getItem('mentA_ajustes')) localStorage.setItem('mentA_ajustes', '{"idioma":"es"}'); } catch (e) { /* sense emmagatzematge: l'app s'obre en català */ } })();
+</script>
+<script>
 /* Abans del primer pintat: aplica tema, mida de lletra i contrast per evitar parpellejos */
 (function () {
   try {

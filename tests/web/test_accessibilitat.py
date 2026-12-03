@@ -23,7 +23,7 @@ def axe(pg, nom):
 def main():
     with sync_playwright() as p:
         nav = p.chromium.launch()
-        pagines = ['index.html', '404.html', 'legal/privadesa.html', 'legal/condicions.html']
+        pagines = ['index.html', 'es/index.html', '404.html', 'legal/privadesa.html', 'legal/condicions.html']
         for tema in ('light', 'dark'):
             for (w, h) in ((390, 844), (1440, 900)):
                 ctx = nav.new_context(viewport={'width': w, 'height': h}, color_scheme=tema); pg = ctx.new_page()

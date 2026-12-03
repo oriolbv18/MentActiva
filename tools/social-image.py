@@ -1,11 +1,12 @@
 """Genera la imatge social (Open Graph / Twitter) de 1200×630: app/img/social-1200x630.png.
 Es dibuixa amb els mateixos elements de la web: l'Elefant (SVG exportat de l'app), una captura real de l'app i el títol, amb les tipografies locals.
-Ús: python tools/social-image.py"""
+Ús: python tools/social-image.py [--es]      (--es: castellà, a img/web/es/social-1200x630.png)"""
 import pathlib, sys
 from playwright.sync_api import sync_playwright
 try: sys.stdout.reconfigure(encoding='utf-8')
 except Exception: pass
 ARREL = pathlib.Path(__file__).resolve().parent.parent
+ES = '--es' in sys.argv
 
 HTML = """<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: 'T'; src: url('@@fonts@@/lexend-latin.woff2') format('woff2'); font-weight: 100 900; }
@@ -32,11 +33,16 @@ p { font-size: 30px; color: #54493c; line-height: 1.3; max-width: 560px; }
 def main():
     f = lambda r: (ARREL / r).as_uri()
     html = HTML
-    for k, v in {'fonts': f('app/fonts'), 'logo': f('app/img/logo.webp'), 'inici': f('img/web/inici.webp'), 'elefant': f('img/web/elefant.svg')}.items(): html = html.replace('@@' + k + '@@', v)
+    for k, v in {'fonts': f('app/fonts'), 'logo': f('app/img/logo.webp'), 'inici': f('img/web/es/inici.webp' if ES else 'img/web/inici.webp'), 'elefant': f('img/web/elefant.svg')}.items(): html = html.replace('@@' + k + '@@', v)
+    if ES:
+        html = html.replace('font: 700 84px/.98', 'font: 700 70px/1')      # en castellà el títol és més llarg
+        for a, b in ("Simple per a l'avi, útil per a qui el cuida", 'Simple para el abuelo, útil para quien le cuida'), ('Jocs per mantenir la ment activa i un espai a part per a qui cuida', 'Juegos para mantener la mente activa y un espacio aparte para quien cuida'), ('Gratuïta i sense registre', 'Gratuita y sin registro'):
+            assert a in html, a
+            html = html.replace(a, b)
     tmp = ARREL / 'tools' / '_social.html'; tmp.write_text(html, encoding='utf-8')
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1200, 'height': 630}); pg.goto(tmp.as_uri()); pg.wait_for_timeout(800)
-        pg.screenshot(path=str(ARREL / 'app' / 'img' / 'social-1200x630.png')); b.close()
-    tmp.unlink(); print('Fet: app/img/social-1200x630.png')
+        pg.screenshot(path=str(ARREL / 'img' / 'web' / 'es' / 'social-1200x630.png' if ES else ARREL / 'app' / 'img' / 'social-1200x630.png')); b.close()
+    tmp.unlink(); print('Fet.')
 
 if __name__ == '__main__': main()

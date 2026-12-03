@@ -2,6 +2,7 @@
 <!-- El domini s'aplica amb: python tools/aplica-domini.py elmeudomini.cat (vegeu docs/DOMINI.md). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://mentactiva.app/</loc></url>
+  <url><loc>https://mentactiva.app/es/</loc></url>
   <url><loc>https://mentactiva.app/legal/privadesa.html</loc></url>
   <url><loc>https://mentactiva.app/legal/avis-legal.html</loc></url>
   <url><loc>https://mentactiva.app/legal/condicions.html</loc></url>

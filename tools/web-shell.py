@@ -60,19 +60,21 @@ def elefant_inline():
 def ico(n, cls=''): return f'<svg class="ico{" " + cls if cls else ""}" aria-hidden="true"><use href="#i-{n}"/></svg>'
 
 
-def capcalera(p, arrel_idx):
+def capcalera(p, arrel_idx, portada=False):
+    idioma = '<a class="l-idioma" href="es/index.html" lang="es" hreflang="es"><span class="llarg">Castellano</span><span class="curt">ES</span></a>' if portada else ''
+    idioma_menu = '<a href="es/index.html" lang="es" hreflang="es">Castellano</a>' if portada else ''      # tools/genera-es.py el gira: «Català» a la portada en castellà
     home = arrel_idx if p else '#'
     enllacos = ''.join(f'<a href="{arrel_idx}#{i}">{t}</a>' for i, t in NAV)
     menu = ''.join(f'<a href="{arrel_idx}#{i}">{t}</a>' for i, t in NAV + [('contacte', 'Contacte')])
     return f'''<header class="l-cap" id="capcalera"><div class="l-ample">
 <a class="l-marca" href="{home}"><img src="{p}img/web/logo-76.webp" alt="" width="38" height="38"><span>MentA</span></a>
 <nav class="l-nav" aria-label="Principal">{enllacos}<a class="btn btn-accio" href="{p}app/index.html">Prova l'app</a></nav>
-<div class="l-acc"><button type="button" class="btn-icona btn-tema" id="btnTema" aria-label="Canvia entre tema clar i fosc">{ico('lluna', 'ico-lluna')}{ico('sol', 'ico-sol')}</button>
+<div class="l-acc">{idioma}<button type="button" class="btn-icona btn-tema" id="btnTema" aria-label="Canvia entre tema clar i fosc">{ico('lluna', 'ico-lluna')}{ico('sol', 'ico-sol')}</button>
 <button type="button" class="btn-icona btn-menu" id="btnMenu" aria-expanded="false" aria-controls="menuMobil" aria-label="Obre el menú">{ico('menu')}</button></div>
 </div></header>
 <div class="l-menu" id="menuMobil" role="dialog" aria-modal="true" aria-label="Menú de la web">
 <div class="l-menu-cap"><a class="l-marca" href="{home}"><img src="{p}img/web/logo-76.webp" alt="" width="38" height="38"><span>MentA</span></a><button type="button" class="btn-icona" id="btnTancaMenu" aria-label="Tanca el menú">{ico('tanca')}</button></div>
-<nav aria-label="Menú">{menu}</nav>
+<nav aria-label="Menú">{menu}{idioma_menu}</nav>
 <div class="l-menu-peu"><a class="btn btn-accio" href="{p}app/index.html">Prova l'app</a><a class="btn btn-sec" href="{arrel_idx}?motiu=residencia#contacte">Demana una demo per a residències</a></div>
 </div>
 <aside class="l-barra-cta" id="barraCta" aria-label="Accés ràpid a l'app"><a class="btn btn-accio" href="{p}app/index.html">Prova l'app</a></aside>'''
@@ -98,13 +100,15 @@ def aplica(fitxer):
         pat = re.compile(r'(<!--SHELL:' + clau + r'-->).*?(<!--/SHELL:' + clau + r'-->)', re.S)
         if not pat.search(t): raise SystemExit(f'{fitxer}: falta el marcador SHELL:{clau}')
         return pat.sub(lambda m: m.group(1) + '\n' + cos + '\n' + m.group(2), t, 1)
-    t = canvia('sprite', sprite(), t); t = canvia('cap', capcalera(p, idx), t); t = canvia('peu', peu(p, idx), t)
+    t = canvia('sprite', sprite(), t); t = canvia('cap', capcalera(p, idx, fitxer == ARREL / 'index.html'), t); t = canvia('peu', peu(p, idx), t)
     if '<!--SHELL:jocs-->' in t: t = canvia('jocs', jocs_html(), t)
     fitxer.write_text(t, encoding='utf-8'); print('  ', fitxer.relative_to(ARREL))
 
 
 def main():
     for f in [ARREL / 'index.html', ARREL / '404.html'] + sorted((ARREL / 'legal').glob('*.html')): aplica(f)
+    import subprocess
+    if (ARREL / 'tools' / 'genera-es.py').exists(): subprocess.run([sys.executable, str(ARREL / 'tools' / 'genera-es.py')], check=True)      # la portada en castellà surt d'index.html
     print('Fet.')
 
 if __name__ == '__main__': main()
